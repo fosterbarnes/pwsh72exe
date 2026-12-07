@@ -3,9 +3,10 @@
 # this repo has; -Context prints them (and only them) plus what the agent needs to write
 # buildNotes.txt. The default mode validates the message, folds checkpoint commits, runs prePush.ps1
 # and push.ps1 quietly, then reports. Releases stay with pushRelease.ps1 (user-run).
-param([Alias('h')][switch]$Help, [switch]$Context)
+# -Quick pushes docs and repo metadata only: plain line 1, no build notes, tests or checks.
+param([Alias('h')][switch]$Help, [switch]$Context, [switch]$Quick)
 $ErrorActionPreference = 'Stop'
-if ($Help) { Write-Host 'agentPush.ps1 [-Context]'; return }
+if ($Help) { Write-Host 'agentPush.ps1 [-Context] [-Quick]'; return }
 . "$PSScriptRoot\scriptHelper.ps1"
 Set-Location -LiteralPath $repoRoot
 
@@ -23,6 +24,66 @@ $notesChanged = testBuildNotesChanged
 $unpushed = @(git log '@{u}..HEAD' --format=%s)
 if ($LASTEXITCODE) { throw 'git log @{u}..HEAD failed: the branch needs an upstream.' }
 $strangers = @($unpushed | Where-Object { $_ -notlike 'checkpoint:*' })
+
+# Folds checkpoint commits, runs each script in-process as one pipeline so closeOut stays a no-op
+# (log tail printed only on failure), then reports the pushed commit.
+function invokePushScripts {
+    param([Parameter(Mandatory)][string[]]$Scripts)
+    if ($unpushed) {
+        runNativeCommand git @('reset', '--soft', '@{u}') 'git reset --soft @{u} (fold checkpoints)'
+        if (git log '@{u}..HEAD' --format=%s) { throw 'Checkpoint fold left commits ahead of the upstream.' }
+        Write-Host "Folded $($unpushed.Count) checkpoint commit(s); their changes are staged."
+    }
+    $previousPipeline = $env:BASE_BUILD_PIPELINE
+    try {
+        $env:BASE_BUILD_PIPELINE = '1'
+        foreach ($script in $Scripts) {
+            $log = [Collections.Generic.List[string]]::new()
+            try { & "$PSScriptRoot\$script.ps1" *>&1 | ForEach-Object { $log.Add("$_") } }
+            catch {
+                $log | Select-Object -Last 40
+                throw "$script.ps1 failed: $_"
+            }
+            Write-Host "$script.ps1 passed."
+        }
+    } finally {
+        $env:BASE_BUILD_PIPELINE = $previousPipeline
+    }
+    Set-Location -LiteralPath $repoRoot
+    Write-Host "--- pushed $(git log -1 --format=%h) to origin/$(git branch --show-current)"
+    git show -s --format=%B HEAD
+    git show --name-status --format= HEAD
+}
+
+# Quick push: every path changed since the upstream must be docs or repo metadata; anything else
+# needs the full push (build notes, checks).
+if ($Quick) {
+    $blockers = @(@(git -c core.quotepath=false diff --name-only '@{u}') + @(git -c core.quotepath=false ls-files -o --exclude-standard) |
+        Where-Object { $_ -and $_ -notmatch '(\.md$|^\.gitignore$|^\.gitattributes$|^LICENSE(\.\w+)?$|^\.github/FUNDING\.yml$)' })
+    if ($Context) {
+        Write-Host "branch: $(git branch --show-current)"
+        Write-Host 'steps: message, push'
+        Write-Host 'line 1: a plain summary, 72 characters or fewer, no version or tag; body optional'
+        Write-Host 'message file: buildNotes.txt at the repo root (git-ignored)'
+        Write-Host '--- status'
+        git status --short 2>$null
+        Write-Host '--- last 10 subjects'
+        git log -10 --format=%s
+        if ($unpushed -and -not $strangers) { Write-Host "NOTE: $($unpushed.Count) checkpoint commit(s) will be folded into this push." }
+        if ($strangers) { Write-Host "ACTION: unpushed commits that are not checkpoints; ask the user before pushing: $($strangers -join ' | ')" }
+        if ($blockers) { Write-Host "ACTION: not a quick push (docs and repo metadata only); use the full push. Changed: $($blockers -join ', ')" }
+        if ($notesChanged) { Write-Host 'WARN: buildNotes.txt already holds a new message; overwrite it.' }
+        return
+    }
+    if ($strangers) { throw "Unpushed commits that are not checkpoints: $($strangers -join ' | '). Ask the user." }
+    if ($blockers) { throw "Not a quick push (docs and repo metadata only); use the full push. Changed: $($blockers -join ', ')" }
+    if (-not $notesChanged) { throw 'buildNotes.txt (repo root) has no new message: missing, empty, or line 1 matches the last commit; write the new message first.' }
+    $subject = @([IO.File]::ReadAllLines($buildNotes))[0].Trim()
+    if ($subject.Length -gt 72) { throw "Line 1 is $($subject.Length) characters; the limit is 72." }
+    if ($subject -match '[^\x20-\x7E]') { throw 'Line 1 must be plain ASCII.' }
+    invokePushScripts @('push')
+    return
+}
 
 if ($Context) {
     Write-Host "branch: $(git branch --show-current)  version: $versionContents  tag: $tag"
@@ -53,30 +114,4 @@ if ($lines.Count -lt 3 -or -not $lines[0].Trim() -or $lines[1].Trim() -or -not (
     throw 'buildNotes.txt needs line 1, one blank line, then a non-empty body.'
 }
 
-if ($unpushed) {
-    runNativeCommand git @('reset', '--soft', '@{u}') 'git reset --soft @{u} (fold checkpoints)'
-    if (git log '@{u}..HEAD' --format=%s) { throw 'Checkpoint fold left commits ahead of the upstream.' }
-    Write-Host "Folded $($unpushed.Count) checkpoint commit(s); their changes are staged."
-}
-
-# Run each script in-process as one pipeline so closeOut stays a no-op; print the tail only on failure.
-$previousPipeline = $env:BASE_BUILD_PIPELINE
-try {
-    $env:BASE_BUILD_PIPELINE = '1'
-    foreach ($script in 'prePush', 'push') {
-        $log = [Collections.Generic.List[string]]::new()
-        try { & "$PSScriptRoot\$script.ps1" *>&1 | ForEach-Object { $log.Add("$_") } }
-        catch {
-            $log | Select-Object -Last 40
-            throw "$script.ps1 failed: $_"
-        }
-        Write-Host "$script.ps1 passed."
-    }
-} finally {
-    $env:BASE_BUILD_PIPELINE = $previousPipeline
-}
-
-Set-Location -LiteralPath $repoRoot
-Write-Host "--- pushed $(git log -1 --format=%h) to origin/$(git branch --show-current)"
-git show -s --format=%B HEAD
-git show --name-status --format= HEAD
+invokePushScripts @('prePush', 'push')
