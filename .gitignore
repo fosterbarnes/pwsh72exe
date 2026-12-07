@@ -6,6 +6,7 @@ publish/
 .version/versionBuild
 desktop.ini
 buildNotes.*
+*.md
 *.user
 *.suo
 *.pdb

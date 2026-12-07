@@ -68,7 +68,6 @@ public partial class MainWindow : Window
         try
         {
             var options = AppConfig.Load(AppContext.BaseDirectory).ToPackageOptions();
-            OutputBox.Text = options.OutputPath;
             IconBox.Text = options.IconPath ?? string.Empty;
             ModeBox.SelectedIndex = options.Kind == OutputKind.Shortcut ? 0 : 1;
             HostBox.SelectedIndex = options.Version == PowerShellVersion.WindowsPowerShell ? 0 : 1;
@@ -82,7 +81,6 @@ public partial class MainWindow : Window
         }
         catch (Exception ex) when (ex is InvalidDataException or ArgumentException or IOException or UnauthorizedAccessException)
         {
-            OutputBox.Text = AppConfig.Defaults.OutputPath;
             SetStatus(ex.Message, "StatusErrorBrush");
         }
     }
@@ -102,7 +100,35 @@ public partial class MainWindow : Window
     private void Script_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new OpenFileDialog { Filter = "PowerShell scripts (*.ps1)|*.ps1|All files (*.*)|*.*" };
-        if (dialog.ShowDialog() == true) ScriptBox.Text = dialog.FileName;
+        if (dialog.ShowDialog() == true) ImportScript(dialog.FileName);
+    }
+
+    private void ImportScript(string path)
+    {
+        ScriptBox.Text = path;
+        OutputBox.Text = Path.GetDirectoryName(path)!;
+    }
+
+    private static string? DroppedScript(IDataObject data) =>
+        data.GetData(DataFormats.FileDrop) is string[] { Length: 1 } paths
+        && paths[0].EndsWith(".ps1", StringComparison.OrdinalIgnoreCase)
+        && File.Exists(paths[0]) ? paths[0] : null;
+
+    // Preview events run before TextBox's built-in drag handling, so drops work over every field.
+    private void Window_PreviewDragOver(object sender, DragEventArgs e)
+    {
+        if (!e.Data.GetDataPresent(DataFormats.FileDrop)) return;
+        e.Effects = DroppedScript(e.Data) is null ? DragDropEffects.None : DragDropEffects.Copy;
+        e.Handled = true;
+    }
+
+    private void Window_PreviewDrop(object sender, DragEventArgs e)
+    {
+        if (!e.Data.GetDataPresent(DataFormats.FileDrop)) return;
+        e.Handled = true;
+        if (DroppedScript(e.Data) is not { } script) return;
+        ImportScript(script);
+        ModeTabs.SelectedIndex = 0;
     }
 
     private void Icon_Click(object sender, RoutedEventArgs e)

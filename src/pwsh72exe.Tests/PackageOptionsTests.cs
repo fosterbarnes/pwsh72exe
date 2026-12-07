@@ -135,9 +135,8 @@ public sealed class PackageOptionsTests
             var config = AppConfig.Load(directory.FullName);
 
             Assert.Equal(AppConfig.FileName, Path.GetFileName(Directory.GetFiles(directory.FullName).Single()));
-            Assert.Equal(AppConfig.Defaults.OutputPath, config.OutputPath);
+            Assert.Equal(AppConfig.Defaults, config);
             var configText = File.ReadAllText(Path.Combine(directory.FullName, AppConfig.FileName));
-            Assert.Contains("OutputPath=", configText);
             Assert.Contains("NoProfile=false", configText);
             Assert.Contains("Hidden=false", configText);
             Assert.Contains("NonInteractive=false", configText);
@@ -155,7 +154,7 @@ public sealed class PackageOptionsTests
         var directory = Directory.CreateTempSubdirectory();
         try
         {
-            var options = new PackageOptions("", @"C:\out dir", PowerShellVersion.WindowsPowerShell, @"C:\i.ico",
+            var options = new PackageOptions("", "", PowerShellVersion.WindowsPowerShell, @"C:\i.ico",
                 OutputKind.Shortcut, true, true, "RemoteSigned", true, true);
 
             AppConfig.From(options).Save(directory.FullName);
@@ -196,14 +195,13 @@ public sealed class PackageOptionsTests
     }
 
     [Fact]
-    public void CreateWithoutOutputUsesConfiguredOutput()
+    public void CreateWithoutOutputUsesScriptFolder()
     {
-        var defaults = new AppConfig(@"C:\configured").ToPackageOptions();
+        var values = ArgumentParser.Parse(["-script", @"C:\scripts\a.ps1"]);
 
-        var options = ArgumentParser.ToOptions(ArgumentParser.Parse(["-script", "a.ps1"]), defaults);
+        var options = ArgumentParser.ToOptions(values, AppConfig.Defaults.ToPackageOptions());
 
-        Assert.Equal(@"C:\configured", options.OutputPath);
-        Assert.Equal("a.ps1", options.ScriptPath);
+        Assert.Equal(@"C:\scripts", options.OutputDirectory);
     }
 
     [Fact]
@@ -213,11 +211,10 @@ public sealed class PackageOptionsTests
         try
         {
             File.WriteAllText(Path.Combine(directory.FullName, AppConfig.FileName),
-                "OutputPath=C:\\Users\\Example\\Desktop\nIconPath=C:\\Users\\Example\\icon.ico\nHidden=true\n");
+                "IconPath=C:\\Users\\Example\\icon.ico\nHidden=true\n");
 
             var config = AppConfig.Load(directory.FullName);
 
-            Assert.Equal(@"C:\Users\Example\Desktop", config.OutputPath);
             Assert.Equal(@"C:\Users\Example\icon.ico", config.IconPath);
             Assert.True(config.Hidden);
         }

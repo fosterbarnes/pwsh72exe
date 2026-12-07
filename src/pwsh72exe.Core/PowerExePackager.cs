@@ -9,7 +9,7 @@ public sealed class PowerExePackager
     {
         Validate(options);
 
-        var outputDirectory = Path.GetFullPath(options.OutputPath);
+        var outputDirectory = options.OutputDirectory;
         Directory.CreateDirectory(outputDirectory);
 
         var safeName = PowerShellCommand.OutputName(options.ScriptPath);
@@ -23,10 +23,11 @@ public sealed class PowerExePackager
             var scriptBase64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(script));
             var projectPath = Path.Combine(projectDirectory, $"{safeName}.csproj");
             var programPath = Path.Combine(projectDirectory, "Program.cs");
-            var iconFileName = options.IconPath is null ? null : $"{safeName}.ico";
+            var iconFileName = $"{safeName}.ico";
+            var iconPath = Path.Combine(projectDirectory, iconFileName);
 
-            if (options.IconPath is not null)
-                File.Copy(options.IconPath, Path.Combine(projectDirectory, iconFileName!), true);
+            if (options.IconPath is null) DefaultIcon.WriteTo(iconPath);
+            else File.Copy(options.IconPath, iconPath, true);
 
             await File.WriteAllTextAsync(projectPath, CreateProjectFile(safeName, iconFileName, !options.HideHostWindow, options.RunAsAdministrator), cancellationToken);
             if (options.RunAsAdministrator)
@@ -70,10 +71,10 @@ public sealed class PowerExePackager
         </assembly>
         """;
 
-    private static string CreateProjectFile(string name, string? iconFileName, bool showConsoleWindow, bool runAsAdministrator)
+    private static string CreateProjectFile(string name, string iconFileName, bool showConsoleWindow, bool runAsAdministrator)
     {
-        var icon = iconFileName is null ? "" : $"\n  <ItemGroup><Content Include=\"{iconFileName}\" /></ItemGroup>";
-        var applicationIcon = iconFileName is null ? "" : $"\n    <ApplicationIcon>{iconFileName}</ApplicationIcon>";
+        var icon = $"\n  <ItemGroup><Content Include=\"{iconFileName}\" /></ItemGroup>";
+        var applicationIcon = $"\n    <ApplicationIcon>{iconFileName}</ApplicationIcon>";
         var manifest = runAsAdministrator ? "\n    <ApplicationManifest>app.manifest</ApplicationManifest>" : "";
         return string.Join(Environment.NewLine,
             "<Project Sdk=\"Microsoft.NET.Sdk\">", "  <PropertyGroup>", $"    <OutputType>{(showConsoleWindow ? "Exe" : "WinExe")}</OutputType>",

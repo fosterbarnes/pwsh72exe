@@ -10,7 +10,7 @@ public sealed class ShortcutPackager
         if (!File.Exists(options.ScriptPath)) throw new FileNotFoundException("The PowerShell script was not found.", options.ScriptPath);
         if (options.IconPath is not null && !File.Exists(options.IconPath)) throw new FileNotFoundException("The icon was not found.", options.IconPath);
 
-        var outputDirectory = Path.GetFullPath(options.OutputPath);
+        var outputDirectory = options.OutputDirectory;
         Directory.CreateDirectory(outputDirectory);
         var destination = Path.Combine(outputDirectory, PowerShellCommand.OutputName(options.ScriptPath) + ".lnk");
         var scriptPath = Path.GetFullPath(options.ScriptPath);
@@ -22,7 +22,9 @@ public sealed class ShortcutPackager
         shortcut.Arguments = PowerShellCommand.ShortcutArguments(options, scriptPath);
         shortcut.WorkingDirectory = Path.GetDirectoryName(scriptPath) ?? outputDirectory;
         shortcut.WindowStyle = options.HideHostWindow ? 7 : 1;
-        if (options.IconPath is not null) shortcut.IconLocation = Path.GetFullPath(options.IconPath);
+        shortcut.IconLocation = options.IconPath is null
+            ? DefaultIcon.InstalledPath()
+            : Path.GetFullPath(options.IconPath);
         shortcut.Save();
         return destination;
     }

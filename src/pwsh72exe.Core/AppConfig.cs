@@ -2,7 +2,6 @@ namespace pwsh72exe.Core;
 
 // Shared GUI/CLI defaults stored as key=value lines in pwsh72exe.config.ini beside the executables.
 public sealed record AppConfig(
-    string OutputPath,
     string Mode = "exe",
     string PowerShell = "7",
     string? IconPath = null,
@@ -14,8 +13,7 @@ public sealed record AppConfig(
 {
     public static string FileName => "pwsh72exe.config.ini";
 
-    public static AppConfig Defaults => new(
-        Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory));
+    public static AppConfig Defaults => new();
 
     public static AppConfig Load(string directory)
     {
@@ -38,7 +36,6 @@ public sealed record AppConfig(
         }
 
         return new AppConfig(
-            Required(values, "OutputPath", path),
             values.GetValueOrDefault("Mode", "exe"),
             values.GetValueOrDefault("PowerShell", "7"),
             NullIfEmpty(values.GetValueOrDefault("IconPath")),
@@ -54,7 +51,7 @@ public sealed record AppConfig(
 
     public PackageOptions ToPackageOptions() => new(
         "",
-        OutputPath,
+        "",
         ArgumentParser.ParsePowerShellVersion(PowerShell),
         IconPath,
         ArgumentParser.ParseOutputKind(Mode),
@@ -65,7 +62,6 @@ public sealed record AppConfig(
         RunAsAdministrator);
 
     public static AppConfig From(PackageOptions options) => new(
-        options.OutputPath,
         options.Kind == OutputKind.Shortcut ? "shortcut" : "exe",
         options.Version == PowerShellVersion.WindowsPowerShell ? "5.1" : "7",
         options.IconPath,
@@ -76,7 +72,6 @@ public sealed record AppConfig(
         options.RunAsAdministrator);
 
     private string Serialize() => string.Join(Environment.NewLine,
-        $"OutputPath={OutputPath}",
         $"Mode={Mode}",
         $"PowerShell={PowerShell}",
         $"IconPath={IconPath ?? string.Empty}",
@@ -87,11 +82,6 @@ public sealed record AppConfig(
         $"RunAsAdministrator={Bool(RunAsAdministrator)}") + Environment.NewLine;
 
     private static string Bool(bool value) => value ? "true" : "false";
-
-    private static string Required(Dictionary<string, string> values, string key, string path) =>
-        values.TryGetValue(key, out var value) && value.Length > 0
-            ? value
-            : throw new InvalidDataException($"Missing config value '{key}': {path}");
 
     private static bool ParseBool(Dictionary<string, string> values, string key, bool fallback, string path) =>
         !values.TryGetValue(key, out var value) ? fallback :

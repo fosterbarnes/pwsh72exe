@@ -22,4 +22,10 @@ public sealed record PackageOptions(
     bool NonInteractive = false,
     string ExecutionPolicy = "Bypass",
     bool HideHostWindow = false,
-    bool RunAsAdministrator = false);
+    bool RunAsAdministrator = false)
+{
+    // A blank output means "beside the script".
+    public string OutputDirectory => Path.GetFullPath(string.IsNullOrWhiteSpace(OutputPath)
+        ? Path.GetDirectoryName(Path.GetFullPath(ScriptPath))!
+        : OutputPath);
+}

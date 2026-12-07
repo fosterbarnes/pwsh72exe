@@ -1,8 +1,8 @@
 # SCRIPTS.md - PowerShell script guide for agents
 
-Base guide for how repo scripts are written. Copy into a new repo and trim or extend for that stack. General file and code style lives in `src/.md/STYLE.md`. The canonical version and run implementations are shown inline below.
+Base guide for how repo scripts are written. Copy into a new repo and trim or extend for that stack. General file and code style lives in the harness style rules (`rules/style.md`). The canonical version and run implementations are shown inline below.
 
-Related: `AGENTS.md` (general agent rules) and `STYLE.md` (shared style). No em dashes anywhere in scripts or this file. Use `-` or `:`.
+Related: `AGENTS.md` (project rules) and the harness style rules (`rules/style.md`). No em dashes anywhere in scripts or this file. Use `-` or `:`.
 
 Agents do not run project `.scripts/` build/release/run operators for the user by default. An explicit request for execution or a debug agent mode may run them when that execution is part of the goal.
 

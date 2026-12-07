@@ -9,6 +9,10 @@
         WindowStartupLocation="Manual"
         Background="{StaticResource AppBackgroundBrush}"
         Foreground="{StaticResource PrimaryTextBrush}"
+        AllowDrop="True"
+        PreviewDragEnter="Window_PreviewDragOver"
+        PreviewDragOver="Window_PreviewDragOver"
+        PreviewDrop="Window_PreviewDrop"
         Loaded="MainWindow_Loaded"
         Closing="Window_Closing">
     <Window.Resources>
