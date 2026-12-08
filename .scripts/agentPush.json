@@ -1,4 +1,5 @@
 {
   "buildNotes": "buildNotes.md",
-  "tests": true
+  "tests": true,
+  "appPaths": "^(src/|\\.installer/|\\.res/|\\.version/|pwsh72exe\\.sln$)"
 }
