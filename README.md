@@ -16,7 +16,7 @@ Pwsh script .exe wrapper. Windows only. C# .NET 10 WPF
 <!-- End Quick Reference -->
 
 
-<img src="./.res/scr/1.png" width="600" style="margin: 20px; padding: 20px;">
+<img src="./res/scr/1.png" width="600" style="margin: 20px; padding: 20px;">
 
 ## Examples
 
@@ -32,7 +32,5 @@ Pwsh script .exe wrapper. Windows only. C# .NET 10 WPF
 
 ## Versioning
 
-- Semantic version: `.version/version`
-- Optional release tag override: `.version/versionTag`
-- Last build platform: `.version/versionBuild`
-- User release notes: `buildNotes.txt` (local, not committed)
+- Version: `VERSION`, changed with `scripts/bump.ps1`
+- Commit message and release notes: `commit.md` and `release.md` (local, not committed)

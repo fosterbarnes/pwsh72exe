@@ -5,6 +5,6 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <EmbeddedResource Include="..\..\.res\icon\icon.ico" LogicalName="pwsh72exe.icon.ico" />
+    <EmbeddedResource Include="..\..\res\icon\icon.ico" LogicalName="pwsh72exe.icon.ico" />
   </ItemGroup>
 </Project>
