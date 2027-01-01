@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Text;
 
 namespace pwsh72exe.Core;
@@ -35,7 +36,9 @@ public sealed class PowerExePackager
             await File.WriteAllTextAsync(programPath, CreateProgramFile(scriptBase64, options), cancellationToken);
 
             var publishDirectory = Path.Combine(projectDirectory, "publish");
-            var arguments = $"publish \"{projectPath}\" -c Release -r win-x64 --self-contained false -o \"{publishDirectory}\" /p:PublishSingleFile=true /nologo";
+            // The same kind as this app, because that's the .NET this PC has.
+            var runtime = RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "win-arm64" : "win-x64";
+            var arguments = $"publish \"{projectPath}\" -c Release -r {runtime} --self-contained false -o \"{publishDirectory}\" /p:PublishSingleFile=true /nologo";
             await RunDotnetAsync(arguments, projectDirectory, cancellationToken);
 
             var generatedExe = Path.Combine(publishDirectory, $"{safeName}.exe");

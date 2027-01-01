@@ -6,8 +6,8 @@ $projectType = 'Published' # 'Published' makes GitHub releases. pushRelease.ps1 
 $codenames = $false
 $exeName = 'pwsh72exe.Gui.exe'
 $cliName = 'pwsh72exe.Cli.exe'
-$architectures = @('x64')
-$appId = '{9EBDD321-C1AC-4881-8BBD-5220D11ABE1C}' # Never change it after a release: updates would install as a second app.
+$architectures = 'x64', 'arm64'
+$appId = '{9EBDD321-C1AC-4881-8BBD-5220D11ABE1C}' # Never change it after a release: updates would install as a second app. Both versions share it, so one replaces the other.
 
 $csproj = "$repoRoot/src/pwsh72exe/pwsh72exe.csproj"
 $cliCsproj = "$repoRoot/src/pwsh72exe.Cli/pwsh72exe.Cli.csproj"

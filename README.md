@@ -5,11 +5,14 @@ Pwsh script .exe wrapper. Windows only. C# .NET 10 WPF
 <!-- Quick Reference -->
 <table border="0">
 <tbody>
+<tr><th>Windows x64</th><th>Windows arm64</th></tr>
 <tr>
-<td valign="top"><a href="https://github.com/fosterbarnes/pwsh72exe/releases/download/v0.0.3/pwsh72exe_v0.0.3_windows-x64.exe"><img src="https://raw.githubusercontent.com/fosterbarnes/res/main/btn/x64Installer.svg" width="180" height="auto" alt="Windows x64 installer"/></a></td>
+<td valign="top"><a href="https://github.com/fosterbarnes/pwsh72exe/releases/download/v0.0.3/pwsh72exe_v0.0.3_windows-x64_installer.exe"><img src="https://raw.githubusercontent.com/fosterbarnes/res/main/btn/winX64InstallerExe.svg" width="180" height="auto" alt="pwsh72exe_v0.0.3_windows-x64_installer.exe"/></a></td>
+<td valign="top"><a href="https://github.com/fosterbarnes/pwsh72exe/releases/download/v0.0.3/pwsh72exe_v0.0.3_windows-arm64_installer.exe"><img src="https://raw.githubusercontent.com/fosterbarnes/res/main/btn/winArm64InstallerExe.svg" width="180" height="auto" alt="pwsh72exe_v0.0.3_windows-arm64_installer.exe"/></a></td>
 </tr>
 <tr>
-<td valign="top"><a href="https://github.com/fosterbarnes/pwsh72exe/releases/download/v0.0.3/pwsh72exe_v0.0.3_windows-x64.zip"><img src="https://raw.githubusercontent.com/fosterbarnes/res/main/btn/x64Portable.svg" width="180" height="auto" alt="Windows x64 portable ZIP"/></a></td>
+<td valign="top"><a href="https://github.com/fosterbarnes/pwsh72exe/releases/download/v0.0.3/pwsh72exe_v0.0.3_windows-x64_portable.zip"><img src="https://raw.githubusercontent.com/fosterbarnes/res/main/btn/winX64PortableZip.svg" width="180" height="auto" alt="pwsh72exe_v0.0.3_windows-x64_portable.zip"/></a></td>
+<td valign="top"><a href="https://github.com/fosterbarnes/pwsh72exe/releases/download/v0.0.3/pwsh72exe_v0.0.3_windows-arm64_portable.zip"><img src="https://raw.githubusercontent.com/fosterbarnes/res/main/btn/winArm64PortableZip.svg" width="180" height="auto" alt="pwsh72exe_v0.0.3_windows-arm64_portable.zip"/></a></td>
 </tr>
 </tbody>
 </table>
@@ -33,4 +36,3 @@ Pwsh script .exe wrapper. Windows only. C# .NET 10 WPF
 ## Versioning
 
 - Version: `VERSION`, changed with `scripts/bump.ps1`
-- Commit message and release notes: `commit.md` and `release.md` (local, not committed)
