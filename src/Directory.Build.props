@@ -7,5 +7,7 @@
     <Version>$(VersionContents)</Version>
     <AssemblyVersion>$(VersionContents).0</AssemblyVersion>
     <FileVersion>$(VersionContents).0</FileVersion>
+    <!-- Leaves the commit hash out, so what you tested before a commit is exactly what a release publishes. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 </Project>

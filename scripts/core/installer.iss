@@ -1,22 +1,18 @@
 ; The same in every project. pack.ps1 passes the names and version.
 ; Anything only this project needs goes in project.iss beside this file, which is included if it exists.
 #ifndef AppId
-  #error Build this with scripts\pack.ps1
-#endif
-
-#ifndef InstallFolder
-  #define InstallFolder "{autopf}\" + AppName
+  #error Build this with pack.ps1
 #endif
 
 [Setup]
-AppId={{#AppId}
+AppId={#AppId}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppPublisher={#AppPublisher}
 AppPublisherURL={#AppURL}
 AppSupportURL={#AppURL}
 VersionInfoVersion={#AppVersion}
-DefaultDirName={#InstallFolder}
+DefaultDirName={autopf}\{#AppName}
 PrivilegesRequired=lowest
 #if Arch == "x64"
 ArchitecturesAllowed=x64compatible
@@ -27,7 +23,7 @@ ArchitecturesAllowed=x86compatible
 ArchitecturesAllowed={#Arch}
 ArchitecturesInstallIn64BitMode={#Arch}
 #endif
-OutputDir=..\publish
+OutputDir=..\..\publish
 OutputBaseFilename={#OutputName}
 Compression=lzma2/max
 SolidCompression=yes
@@ -38,10 +34,10 @@ WizardStyle=modern dark
 WizardBackColor=#1B1B1B
 WizardImageBackColor=#1B1B1B
 WizardSmallImageBackColor=#1B1B1B
-SetupIconFile=..\res\icon\icon.ico
-WizardImageFile=..\res\icon\installer-wizard-large.png
-WizardSmallImageFile=..\res\icon\installer-wizard-small.png
-LicenseFile=..\LICENSE
+SetupIconFile=..\..\res\icon\icon.ico
+WizardImageFile=..\..\res\icon\installer-wizard-large.png
+WizardSmallImageFile=..\..\res\icon\installer-wizard-small.png
+LicenseFile=..\..\LICENSE
 DisableWelcomePage=no
 DisableProgramGroupPage=yes
 
@@ -50,7 +46,7 @@ Name: startmenuicon; Description: "Create a Start Menu shortcut"; GroupDescripti
 Name: desktopicon; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [Files]
-Source: "..\publish\build\windows-{#Arch}\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
+Source: "..\..\publish\build\windows-{#Arch}\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Tasks: startmenuicon
