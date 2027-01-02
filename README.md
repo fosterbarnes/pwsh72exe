@@ -32,7 +32,3 @@ Pwsh script .exe wrapper. Windows only. C# .NET 10 WPF
 - Inno Setup 6 for installers
 - GitHub CLI for release scripts
 - ImageMagick (`magick`) for installer icon helpers
-
-## Versioning
-
-- Version: `VERSION`, changed with `scripts/bump.ps1`
